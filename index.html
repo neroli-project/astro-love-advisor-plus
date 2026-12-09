@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>恋星 - 恋愛・結婚専門 占星術鑑定ツール</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Shippori Mincho & Zen Kaku Gothic New -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Astronomy Engine (Browser UMD build) -->
+    <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+    <!-- Chart.js for Biorhythm Graph -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for Astrology & UI Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Zen Kaku Gothic New', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #f4eff6 50%, #ebedee 100%);
+            color: #2d2638;
+        }
+        .font-mincho {
+            font-family: 'Shippori Mincho', serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 30px -5px rgba(74, 46, 99, 0.08);
+        }
+        .mystic-gradient {
+            background: linear-gradient(135deg, #4a2559 0%, #7b3f61 50%, #b56576 100%);
+        }
+        .gold-accent {
+            color: #c59b27;
+        }
+        .tab-active {
+            background-color: #5c2d68;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(92, 45, 104, 0.25);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1edf5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c4b0d1;
+            border-radius: 3px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+
+
+<body class="min-h-screen pb-12">
+
+    <!-- Header -->
+    <header class="mystic-gradient text-white py-5 px-4 shadow-md sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-amber-200 text-xl border border-white/30">
+                    <i class="fa-solid fa-moon"></i>
+                </div>
+                <div>
+                    <h1 class="font-mincho text-xl sm:text-2xl font-bold tracking-wider">恋星 <span class="text-xs sm:text-sm font-normal text-pink-200 ml-1">Astro-Love Advisor</span></h1>
+                    <p class="text-[11px] sm:text-xs text-purple-100/80">恋愛傾向・結婚像・出会いの時期 専門鑑定システム</p>
+                </div>
+            </div>
+            <div class="text-xs bg-white/10 px-3 py-1.5 rounded-full border border-white/20 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Astronomy Engine 稼働中</span>
+            </div>
+        </div>
+    </header>
+
+<!-- ▼ ここからコピー ▼ -->
+<script>
+  (function() {
+    // 1. note用とBASE用、2つの合言葉（鍵）を設定（※半角英数字が安全！）
+    const VALID_KEYS = [
+      "stella_note", // ← noteの記事に載せる鍵
+      "stella_base"  // ← BASEのPDFに載せる鍵
+    ];
+
+    // 2. それぞれの販売ページのURL（鍵なしでアクセスされた時の案内先）
+    const NOTE_URL = "https://note.com"; 
+    const BASE_URL = "https://thebase.in"; 
+
+    const STORAGE_KEY = "app_unlocked_status";
+    const urlParams = new URLSearchParams(window.location.search);
+    const keyParam = urlParams.get("key");
+
+    // URLについた鍵が、リストのどれかと一致するかチェック
+    if (keyParam && VALID_KEYS.includes(keyParam)) {
+      // 正しければブラウザに「認証済み」を記憶させる
+      localStorage.setItem(STORAGE_KEY, keyParam);
+      // URLの末尾の「?key=...」を消してスッキリさせる
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    // ブラウザに正しい鍵が記憶されているかチェック
+    const savedKey = localStorage.getItem(STORAGE_KEY);
+    if (savedKey && VALID_KEYS.includes(savedKey)) {
+      // 【成功】鍵が正しい時だけ script.js を読み込む
+      const s = document.createElement("script");
+      s.src = "script.js";
+      document.body.appendChild(s);
+    } else {
+      // 【失敗】鍵がない場合は、noteとBASE両方の案内画面を表示する
+      document.addEventListener("DOMContentLoaded", function() {
+        document.body.innerHTML = `
+          <div style="text-align: center; padding: 50px 20px; font-family: sans-serif; line-height: 1.6;">
+            <h2>🔒 このアプリは購入者専用です</h2>
+            <p>noteの有料記事、またはBASEの購入後PDFに記載された専用リンクからアクセスしてください。</p>
+            <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+              <a href="${NOTE_URL}" style="padding: 12px 24px; background: #2cb696; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">
+                noteで購入・確認する
+              </a>
+              <a href="${BASE_URL}" style="padding: 12px 24px; background: #222222; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">
+                BASEで購入・確認する
+              </a>
+            </div>
+          </div>
+        `;
+      });
+    }
+  })();
+</script>
+<!-- ▲ ここまでコピー ▲ -->
+
+    <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
+
+        <!-- Input Form Section -->
+        <section class="glass-card rounded-2xl p-5 sm:p-7">
+            <div class="flex items-center justify-between mb-4 border-b border-purple-100 pb-3">
+                <h2 class="font-mincho text-lg sm:text-xl font-bold text-purple-950 flex items-center gap-2">
+                    <i class="fa-regular fa-compass text-pink-600"></i> お客様の出生データ入力
+                </h2>
+                <button type="button" onclick="fillSampleData()" class="text-xs text-purple-700 hover:text-purple-900 bg-purple-100/80 hover:bg-purple-200/80 px-3 py-1.5 rounded-lg transition font-medium">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>サンプル入力
+                </button>
+            </div>
+
+            <form id="astroForm" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Name (Optional) -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">お名前（カルテ表示用・任意）</label>
+                    <input type="text" id="clientName" placeholder="例：佐藤 美咲 様" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm">
+                </div>
+
+                <!-- Birth Date -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">生年月日 <span class="text-pink-600">*</span></label>
+                    <input type="date" id="birthDate" required value="1995-07-14" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm">
+                </div>
+
+                <!-- Birth Time + Unknown Toggle -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-bold text-gray-600">出生時間（日本標準時）</label>
+                        <label class="inline-flex items-center cursor-pointer text-xs text-purple-700 font-medium">
+                            <input type="checkbox" id="timeUnknown" class="rounded text-purple-600 focus:ring-purple-500 mr-1" onchange="toggleTimeInput()">
+                            時間不明
+                        </label>
+                    </div>
+                    <input type="time" id="birthTime" value="14:30" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm transition-opacity">
+                </div>
+
+                <!-- Target Prediction Start Date & Submit -->
+                <div class="sm:col-span-3 flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-purple-100/80">
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <label class="text-xs font-bold text-gray-600 whitespace-nowrap">時期予測の基準日：</label>
+                        <input type="date" id="targetDate" class="px-3 py-2 rounded-xl border border-purple-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <span class="text-xs text-gray-500 hidden md:inline">※この日から向こう1年間の恋愛運・出会いをスキャンします</span>
+                    </div>
+
+                    <button type="submit" class="w-full sm:w-auto mystic-gradient hover:opacity-95 text-white font-bold py-3 px-8 rounded-xl shadow-lg shadow-purple-900/20 transition transform active:scale-95 flex items-center justify-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-sparkles"></i> 恋愛・結婚運を鑑定する
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Error / Message Box -->
+        <div id="messageBox" class="hidden bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation text-rose-500"></i>
+            <span id="messageText"></span>
+        </div>
+
+        <!-- Results Dashboard (Hidden until calculated) -->
+        <div id="resultsContainer" class="hidden space-y-6 animate-fade-in">
+
+            <!-- Client Header Banner -->
+            <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-4 border-l-pink-600">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800">鑑定カルテ</span>
+                        <span id="timeModeBadge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">出生時間：判明</span>
+                    </div>
+                    <h2 id="displayClientTitle" class="font-mincho text-2xl font-bold text-gray-900 mt-1">ゲスト様 の恋愛・結婚ホロスコープ</h2>
+                    <p id="displayBirthSummary" class="text-xs text-gray-500 mt-0.5"></p>
+                </div>
+                <button onclick="copyReportSummary()" class="text-xs bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2 self-end sm:self-center">
+                    <i class="fa-regular fa-copy text-purple-600"></i> 鑑定サマリーをコピー
+                </button>
+            </div>
+
+            <!-- Natal Planets Overview Grid -->
+            <section class="glass-card rounded-2xl p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-4">
+                    <h3 class="font-mincho text-lg font-bold text-purple-950 flex items-center gap-2">
+                        <i class="fa-solid fa-star-and-crescent text-amber-500"></i> 恋愛・結婚に関わる10天体の配置とタイプ特徴
+                    </h3>
+                    <span class="text-xs text-gray-500">※個人天体から世代天体（天王星・海王星・冥王星）まで網羅</span>
+                </div>
+                <div id="planetCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                    <!-- Populated via JS -->
+                </div>
+                <div id="moonUnknownNotice" class="hidden mt-3 bg-amber-50/90 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i>
+                    <div>
+                        <span class="font-bold">【出生時間不明モード適用中】</span>
+                        月は1日に約13度移動するため、出生時間によってサイン（星座）が変わる場合があります。そのため「月」は薄く表示し、鑑定では主に<span class="underline">金星・火星・太陽・水星・木星・土星</span>および天体同士の角度を重視して読み解いています。
+                    </div>
+                </div>
+            </section>
+
+            <!-- Navigation Tabs for Detailed Readings -->
+            <div class="flex flex-wrap gap-2 bg-white/60 p-1.5 rounded-2xl border border-purple-100">
+                <button onclick="switchTab('timing')" id="tab-timing" class="tab-active flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                    <i class="fa-regular fa-calendar-check"></i> 出会いの時期・運気予報（1年間）
+                </button>
+                <button onclick="switchTab('loveStyle')" id="tab-loveStyle" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-gray-600 hover:bg-white/80 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-heart"></i> 基本の恋愛傾向・アプローチ
+                </button>
+                <button onclick="switchTab('marriage')" id="tab-marriage" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-gray-600 hover:bg-white/80 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-ring"></i> 結婚運・理想のパートナー像
+                </button>
+            </div>
+
+            <!-- TAB 1: Timing & Predictions -->
+            <div id="panel-timing" class="space-y-6">
+                <!-- Biorhythm Graph -->
+                <div class="glass-card rounded-2xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="font-mincho text-lg font-bold text-purple-950">今後1年間の恋愛・出会いバイオリズム</h3>
+                            <p class="text-xs text-gray-500">「出会い・結婚の大チャンス（核）」と「恋のきっかけ・急接近サイン」の2つの波を表示</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 text-xs">
+                            <span class="flex items-center gap-1 font-medium text-pink-800"><span class="w-3 h-3 rounded-full bg-pink-500 inline-block"></span> 出会い・結婚の大チャンス（核）</span>
+                            <span class="flex items-center gap-1 font-medium text-indigo-800"><span class="w-3 h-3 rounded-full bg-indigo-400 inline-block"></span> 恋のきっかけ・急接近サイン</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-64 sm:h-72 relative">
+                        <canvas id="biorhythmChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Filter & Timeline Events -->
+                <div class="glass-card rounded-2xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-purple-100 pb-3">
+                        <div>
+                            <h3 class="font-mincho text-lg font-bold text-purple-950">チャンス期カレンダー</h3>
+                            <p class="text-xs text-gray-500">あなたの生まれた瞬間の星の配置と、今の空の星の動き（木星・土星・天王星・海王星・冥王星）が重なるタイミングから算出しています。</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="filterTimeline('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-800 text-white transition">すべて表示</button>
+                            <button onclick="filterTimeline('level1')" id="filter-level1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-100 text-purple-800 hover:bg-purple-200 transition">最優先（核）のみ</button>
+                        </div>
+                    </div>
+
+                    <div id="timelineContainer" class="space-y-4">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Love Style & Communication -->
+            <div id="panel-loveStyle" class="hidden space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="loveStyleCards">
+                    <!-- Venus, Mars, Mercury cards populated via JS -->
+                </div>
+                <div class="glass-card rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-purple-50/90 to-pink-50/90">
+                    <h4 class="font-mincho text-base font-bold text-purple-950 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-wand-sparkles text-pink-600"></i> 総合恋愛アドバイス
+                    </h4>
+                    <p id="loveScriptSummary" class="text-sm text-gray-700 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- TAB 3: Marriage & Partner -->
+            <div id="panel-marriage" class="hidden space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="marriageCards">
+                    <!-- Sun, Saturn, Jupiter cards populated via JS -->
+                </div>
+                <div class="glass-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-amber-500">
+                    <h4 class="font-mincho text-base font-bold text-purple-950 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-crown text-amber-500"></i> 結婚が現実化する鍵・パートナー選びのポイント
+                    </h4>
+                    <p id="marriageScriptSummary" class="text-sm text-gray-700 leading-relaxed"></p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Hidden textarea for reliable clipboard copy -->
+    <textarea id="clipboardBuffer" class="fixed -top-96 left-0 opacity-0"></textarea>
+
+    <script>
+        // =========================================================================
+        // 1. CONSTANTS & ASTROLOGY DICTIONARIES (JAPANESE - 10 PLANETS)
+        // =========================================================================
+        const SIGNS = [
+            { name: '牡羊座', symbol: '♈', element: '火', quality: '活動', color: 'text-rose-600 bg-rose-50 border-rose-200' },
+            { name: '牡牛座', symbol: '♉', element: '地', quality: '不動', color: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
+            { name: '双子座', symbol: '♊', element: '風', quality: '柔軟', color: 'text-sky-600 bg-sky-50 border-sky-200' },
+            { name: '蟹座',   symbol: '♋', element: '水', quality: '活動', color: 'text-indigo-600 bg-indigo-50 border-indigo-200' },
+            { name: '獅子座', symbol: '♌', element: '火', quality: '不動', color: 'text-amber-600 bg-amber-50 border-amber-200' },
+            { name: '乙女座', symbol: '♍', element: '地', quality: '柔軟', color: 'text-teal-700 bg-teal-50 border-teal-200' },
+            { name: '天秤座', symbol: '♎', element: '風', quality: '活動', color: 'text-pink-600 bg-pink-50 border-pink-200' },
+            { name: '蠍座',   symbol: '♏', element: '水', quality: '不動', color: 'text-purple-800 bg-purple-50 border-purple-200' },
+            { name: '射手座', symbol: '♐', element: '火', quality: '柔軟', color: 'text-orange-600 bg-orange-50 border-orange-200' },
+            { name: '山羊座', symbol: '♑', element: '地', quality: '活動', color: 'text-slate-700 bg-slate-100 border-slate-300' },
+            { name: '水瓶座', symbol: '♒', element: '風', quality: '不動', color: 'text-cyan-700 bg-cyan-50 border-cyan-200' },
+            { name: '魚座',   symbol: '♓', element: '水', quality: '柔軟', color: 'text-violet-600 bg-violet-50 border-violet-200' }
+        ];
+
+        const PLANET_META = {
+            Venus:   { jp: '金星',   symbol: '♀', role: '愛し方・魅力・恋愛スタイル', icon: 'fa-heart', accent: 'text-pink-600' },
+            Mars:    { jp: '火星',   symbol: '♂', role: '情熱・アプローチ・惹かれる異性', icon: 'fa-fire', accent: 'text-rose-600' },
+            Sun:     { jp: '太陽',   symbol: '☉', role: '結婚後の姿・理想の夫/パートナー像', icon: 'fa-sun', accent: 'text-amber-500' },
+            Mercury: { jp: '水星',   symbol: '☿', role: '会話の相性・LINEや連絡のコツ', icon: 'fa-comments', accent: 'text-sky-600' },
+            Jupiter: { jp: '木星',   symbol: '♃', role: '出会いのチャンス・幸運の場', icon: 'fa-sparkles', accent: 'text-purple-600' },
+            Saturn:  { jp: '土星',   symbol: '♄', role: '恋愛の課題・結婚の決め手と安定', icon: 'fa-ring', accent: 'text-slate-700' },
+            Moon:    { jp: '月',     symbol: '☽', role: '素の感情・一緒にいて安心する感覚', icon: 'fa-moon', accent: 'text-indigo-500' },
+            Uranus:  { jp: '天王星', symbol: '♅', role: '恋愛の独自性・電撃的な変化と自由', icon: 'fa-bolt', accent: 'text-cyan-600' },
+            Neptune: { jp: '海王星', symbol: '♆', role: '理想の恋の夢・ロマンと直感の引力', icon: 'fa-water', accent: 'text-violet-600' },
+            Pluto:   { jp: '冥王星', symbol: '♇', role: '魂レベルの深い絆・運命と変容の愛', icon: 'fa-gem', accent: 'text-fuchsia-800' }
+        };
+
+        // Detailed Sign Interpretations for Love & Marriage (10 Planets x 12 Signs)
+        const SIGN_INTERPRETATIONS = {
+            Venus: [
+                "直感的で情熱的な恋に落ちやすいタイプ。駆け引きよりもストレートな愛情表現で魅力が全開になります。",
+                "五感の心地よさを大切にするロマンチスト。美味しい食事や落ち着いた空間を共有することで愛が深まります。",
+                "会話のテンポや知的な刺激から恋が始まるタイプ。友達のような軽やかで爽やかな関係が魅力を引き立てます。",
+                "母性・包容力にあふれ、相手を深く気遣うことで愛を育みます。家庭的な一面や優しさが最大の武器です。",
+                "ドラマチックで華やかな恋を好む主役タイプ。堂々とした笑顔とポジティブなオーラが周囲を惹きつけます。",
+                "誠実で細やかな気配りができる控えめな魅力の持ち主。清潔感や相手をサポートする姿勢が強く愛されます。",
+                "洗練されたセンスと社交性を持ち、スマートな恋愛を楽しみます。対等で美しい関係性を築くのが得意です。",
+                "一度好きになると一途に深く愛する情熱家。ミステリアスな色気と、特別な絆を結ぶ強い引力があります。",
+                "自由でオープンな恋愛スタイル。一緒に新しい世界へ冒険に出かけられるような明るい魅力にあふれています。",
+                "一途で誠実、将来を見据えた落ち着いた恋をします。時間とともに信頼が深まる大人の魅力を持っています。",
+                "常識にとらわれない個性的な魅力の持ち主。お互いの自由を尊重し合える風通しの良い恋を好みます。",
+                "優しくロマンチックで、相手の気持ちに寄り添う癒やし系。献身的な愛と柔らかな雰囲気で相手を包み込みます。"
+            ],
+            Mars: [
+                "好きになったら一直線！自分から積極的にアプローチする行動派。決断力があり男らしいタイプに惹かれます。",
+                "じっくり時間をかけて距離を縮める慎重派。穏やかで安定感があり、経済観念のしっかりした人に惹かれます。",
+                "言葉やLINEでのアプローチが得意な策士。頭の回転が速く、会話が面白い知的なタイプに心が動きます。",
+                "大切な人を守るために行動するタイプ。感情表現が豊かで、家族や仲間思いの温かい人に強く惹かれます。",
+                "堂々と自信を持ってアプローチする情熱家。少し強引でも頼りがいがあり、尊敬できるリーダータイプが好み。",
+                "相手のニーズを察知してさりげなく尽くすアプローチ法。真面目で誠実、仕事熱心な人に惹かれやすい傾向です。",
+                "スマートに誘い、雰囲気作りが上手なタイプ。外見やマナーが洗練されたジェントルマン・レディに惹かれます。",
+                "表面はクールでも内面には激しい情熱を秘めています。色気があり、簡単には心を見せない奥深い人に惹かれます。",
+                "思い立ったらすぐ誘うフットワークの軽さが武器。明るく前向きで、行動範囲が広い人に惹かれます。",
+                "計画的かつ誠実にアプローチし、確実に信頼を勝ち取ります。社会的地位や責任感のある大人なタイプが理想。",
+                "友達から自然に距離を縮めるフレンドリーなアプローチ。独自の価値観を持つ個性的な人に惹かれます。",
+                "直接的な言葉より、雰囲気や優しさで相手を惹きつけるタイプ。芸術肌や少し守ってあげたくなる人に弱いです。"
+            ],
+            Mercury: [
+                "返信は即レス派で結論が早いタイプ。テンポの良い短いラリーを心がけると相手との距離が一気に縮まります。",
+                "メッセージは丁寧でマイペース。長文や急かしはNG。相手のペースを尊重し、落ち着いたやり取りをすると好印象。",
+                "話題が豊富でユーモアたっぷり！面白いニュースやちょっとした雑談をマメに送ることで恋が進展します。",
+                "感情や共感を大切にするコミュニケーション。相手の体調や気分を気遣う優しい一言が心の距離を縮めます。",
+                "明るくポジティブな言葉選びが得意。相手を褒めたり盛り上げたりするメッセージを送ると抜群に効果的です。",
+                "実用的で具体的な連絡を好みます。デートの予定やお店選びなどを丁寧にサポートすると信頼度が急上昇します。",
+                "相手に合わせて言葉を選べるバランス感覚の持ち主。おしゃれなカフェや話題のスポットの共有が会話の鍵に。",
+                "表面的な雑談より、本音や深い話を好みます。二人だけの秘密や核心に触れる会話をすると一気に親密になれます。",
+                "ストレートで開放的な会話スタイル。夢や将来の楽しい計画について語り合うと、ワクワク感が共有できます。",
+                "礼儀正しく簡潔な連絡を好みます。約束を守る誠実なやり取りを積み重ねることが、安心感につながります。",
+                "ユニークな視点の会話が得意。束縛せず、面白いアイデアや最新の話題をシェアすると楽しく続きます。",
+                "言葉のニュアンスや空気感を大切にするタイプ。絵文字やスタンプで温かみを添えると気持ちが伝わりやすいです。"
+            ],
+            Sun: [
+                "結婚後は活気があり、お互いに自立して刺激し合える家庭を築きます。行動力があり裏表のないパートナーが理想です。",
+                "経済的・精神的に安定した穏やかな結婚生活がテーマ。五感を満たす豊かな暮らしを大切にできる人がベストパートナー。",
+                "会話が絶えず、夫婦でありながら親友のような関係が理想。知的好奇心を共有できる柔軟なパートナーと相性抜群です。",
+                "温かい家庭を築くことが人生の大きな喜びに。家族を何より大切にし、安心感を与えてくれる人が理想の伴侶です。",
+                "笑顔と誇りに満ちた明るい家庭を築きます。尊敬し合え、人生を一緒に楽しんでくれる華やかなパートナーが合います。",
+                "お互いの役割をきちんとこなし、堅実で清潔感のある暮らしを築きます。誠実で気配り上手なパートナーが理想です。",
+                "パートナーシップそのものが人生のテーマ。社交的でバランス感覚に優れ、対等な関係を楽しめる人が最良の相手です。",
+                "深い絆と信頼で結ばれた揺るぎない結婚生活を送ります。一途で覚悟があり、困難も共に乗り越えられる人が理想。",
+                "家庭に縛られすぎず、夫婦で成長し続ける自由なスタイル。視野が広く、楽観的で器の大きいパートナーと合います。",
+                "社会的な信用と安定を大切にする堅実な結婚観。責任感が強く、長期的な人生設計を共に歩める人がベストです。",
+                "従来の枠にとらわれない対等でフラットな夫婦関係が理想。お互いの個性や時間を尊重できるパートナーが合います。",
+                "優しさと癒やしに満ちた精神的なつながりの深い結婚生活。思いやりがあり、感受性を理解し合える人が理想です。"
+            ],
+            Saturn: [
+                "恋愛で「自分ばかり急ぎすぎる」課題を乗り越えることで、焦らず信頼を育む強い絆が結婚の決め手になります。",
+                "「変化への恐れや執着」を手放した時、本当の意味で安心できる経済的・精神的に安定した結婚が現実化します。",
+                "「言葉にしなくてもわかるはず」という思い込みを超え、丁寧な対話を重ねることで揺るぎないパートナーシップが築けます。",
+                "「傷つくことへの防衛心」を解き、弱さを見せられる相手と出会った時、温かい家庭への扉が一気に開きます。",
+                "「プライドや理想の高さ」を少し緩め、等身大の自分をさらけ出せる相手との出会いが結婚の大きな転機になります。",
+                "「相手や自分への完璧主義」を手放し、不完全さも愛おしいと思えた時に、誠実で長続きする結婚が実を結びます。",
+                "「相手に合わせすぎる癖」を卒業し、自分の本音を伝えられる対等な関係こそが、真の結婚相手とのサインです。",
+                "「相手を疑う気持ちや重い執着」を乗り越えた先に、魂レベルで信頼し合える一生モノのパートナーが現れます。",
+                "「自由を失うことへの不安」を超え、二人だからこそ広がる世界があると気づいた時に結婚が現実味を帯びます。",
+                "元々結婚に対して真面目ですが、「責任を背負いすぎる癖」を緩め、頼り合える相手を選ぶことで幸せが定着します。",
+                "「心の距離を置きすぎるクールさ」を少し溶かし、日常の温もりを共有することで、唯一無二の伴侶と結ばれます。",
+                "「尽くしすぎて自己犠牲になるパターン」を卒業し、対等に愛を受け取れるようになった時、理想の結婚が叶います。"
+            ],
+            Jupiter: [
+                "新しい挑戦の場やスポーツ、イベントなどアクティブな場所に幸運の出会いがあり、スピード進展しやすい星回りです。",
+                "グルメ、アート、自然豊かな場所や趣味の集まりに良縁あり。おっとりした包容力のある相手とご縁が深まります。",
+                "SNS、学びの場、友人からの紹介、移動中に出会いが多いタイプ。知性的で会話が弾む相手が幸運を運びます。",
+                "地元の集まり、アットホームな食事会、知人の紹介など「安心できるコミュニティ」から温かい良縁が育ちます。",
+                "華やかなパーティー、推し活、クリエイティブな場に出会いあり。堂々とした器の大きい相手とドラマチックに結ばれます。",
+                "職場や仕事関係、習い事、健康・美容に関する場所に出会いあり。誠実で細やかな気配りができる人がラッキーパーソン。",
+                "紹介や婚活イベント、洗練されたラウンジや美容関連の場が吉。社交的でスマートな良縁に恵まれやすい運気です。",
+                "少人数の深い語らいの場や、共通の専門分野・趣味の集まりに出会いあり。一途で深い愛情を持つ相手と結ばれます。",
+                "旅行先、海外関連、大学やセミナーなど「未知の世界」に出会いあり。自由で楽観的なパートナーが幸運をもたらします。",
+                "仕事上の取引先、信頼できる目上の人からの紹介、歴史ある場所に良縁あり。真面目で将来性のある相手と結ばれます。",
+                "オンラインコミュニティ、異業種交流会、友人ネットワークから出会いあり。価値観が新しく自立した相手と好相性。",
+                "音楽・アートの場、癒やしの空間、ボランティアや相談事を通じて出会いあり。優しく共感力の高い相手と結ばれます。"
+            ],
+            Moon: [
+                "裏表がなく素直な感情表現をするタイプ。一緒にいてワクワクする刺激や、自分のペースを尊重してくれる関係に安心します。",
+                "穏やかで安定した日常を愛する癒やし系。美味しい食事や心地よい空間を共有し、ゆったり過ごせる相手に心を開きます。",
+                "気さくで好奇心旺盛なムードメーカー。何でも気軽に話せて、重くならず風通しの良い関係性に心地よさを感じます。",
+                "情が深く家族や身内を大切にするタイプ。感情に寄り添い、温かい言葉や優しさで包み込んでくれる相手に安心します。",
+                "明るくドラマチックな感情の持ち主。自分の存在を認め、褒めて大切にしてくれるパートナーの隣で心が満たされます。",
+                "繊細で気配り上手なサポートタイプ。生活リズムや価値観が整っていて、誠実に約束を守ってくれる相手に安心します。",
+                "平和で調和のとれた空気感を大切にするタイプ。感情的にならずスマートに話し合える洗練された関係に安らぎます。",
+                "一度心を開くと深く一途に相手を想う情熱家。表面的な付き合いではなく、本音で深く結びつける相手に安心感を覚えます。",
+                "自由でポジティブな心の持ち主。束縛されずにお互いの夢や冒険を応援し合える、開放的な関係が一番リラックスできます。",
+                "真面目で責任感が強く、少し甘え下手な一面も。弱音を受け止めてくれて、信頼と実績を積み重ねられる相手に安心します。",
+                "自立心が強くクールでフラットな感情の持ち主。べったりしすぎず、個性を認め合える親友のような関係に心が安らぎます。",
+                "共感力が非常に高くロマンチックな甘えん坊。理屈抜きで気持ちに寄り添い、優しく受け止めてくれる相手に癒やされます。"
+            ],
+            Uranus: [
+                "従来の恋愛ルールに縛られず、直感で新しい関係を切り開く先駆者タイプ。刺激的で自立したパートナーシップを求めます。",
+                "安心感の中にも自分らしいこだわりや自由を求めるタイプ。物質的・経済的な自立が恋愛の自由度を高めます。",
+                "知的な刺激やネットワークを通じてユニークなご縁を引き寄せるタイプ。会話や情報感度の高さが恋のスパイスに。",
+                "「家族」や「居場所」の概念が自由で柔軟。血縁や形式にとらわれない、新しいスタイルの温かい家庭を築きます。",
+                "自分だけの個性や表現を愛してくれる相手と輝くタイプ。ドラマチックで型破りな恋愛スタイルに惹かれます。",
+                "日常の習慣や働き方を工夫することで恋愛運が活性化。スマートで合理的なパートナーシップを好みます。",
+                "対等で自由なパートナーシップの革新者。依存し合わず、お互いの社交性や美意識を尊重する関係が理想です。",
+                "深い絆の中にも変革をもたらすタイプ。表面的な関係を超え、お互いの本質を目覚めさせるような劇的な恋を経験します。",
+                "国境や常識を超えた自由な恋愛観の持ち主。精神的な冒険を共にできる、視野の広いパートナーと共鳴します。",
+                "伝統的な結婚観を現代的にアップデートする力があります。責任感と自由のバランスが取れた自立した関係を築きます。",
+                "友情と愛情の境界が軽やかで、最も自分らしくいられる革新的な恋愛スタイル。精神的な自由が何よりの鍵です。",
+                "直感やインスピレーションで運命の相手を感じ取るタイプ。目に見えない心のつながりやスピリチュアルな共鳴を大切にします。"
+            ],
+            Neptune: [
+                "純粋な情熱と直感で恋に落ちるロマンチスト。理想に向かって真っ直ぐ突き進むピュアな愛のエネルギーを持っています。",
+                "美しいものや五感の心地よさを通じて深い愛を感じるタイプ。穏やかで夢心地のような安らぎの空間をパートナーと育みます。",
+                "言葉や物語、音楽などの感性を共有することで心が溶け合うタイプ。繊細なニュアンスを汲み取る優しさを持っています。",
+                "無条件の優しさと包容力で相手を癒やす愛の持ち主。家庭や大切な人との間に、深い情緒的な絆を求めます。",
+                "映画の主人公のようなドラマチックで華やかな恋に憧れるタイプ。愛する喜びを全身で表現するロマンチストです。",
+                "相手のために献身的に尽くす純粋な優しさの持ち主。現実的なサポートの中に、深い愛情と祈りを込めるタイプです。",
+                "理想のパートナーシップへの美意識が高く、洗練されたロマンチックな関係に憧れます。調和と優しさに満ちた愛を求めます。",
+                "魂の奥底で溶け合うような、深く神秘的な愛を求めるタイプ。一度結ばれた相手とは言葉を超えた強い絆でつながります。",
+                "精神的な理想や夢を共有できる相手に強く惹かれます。どこまでも広がる自由な愛と希望をパートナーと共に描きます。",
+                "夢や理想を現実の形へと昇華させる力があります。誠実な信頼関係の上に、長く続く穏やかなロマンを築きます。",
+                "すべての人に優しい博愛精神の持ち主。枠にとらわれない自由で透明感のある愛と、未来志向の絆を育みます。",
+                "境界線のない深い共感力と無償の愛を持つ癒やし系。相手の痛みや喜びを自分のことのように感じ取る優しい魂の持ち主です。"
+            ],
+            Pluto: [
+                "好きになったら運命を切り開く圧倒的な情熱の持ち主。恋愛を通じて自分自身を力強く再生させていくエネルギーがあります。",
+                "一度築いた愛と信頼を揺るぎなく守り抜く底力の持ち主。本物の価値を見極め、深く豊かな絆を時間をかけて育てます。",
+                "言葉や知性を通じて相手の核心に触れる洞察力の持ち主。対話によってお互いの人生観を根底から変えるような恋をします。",
+                "家族や愛する人を守り抜く強い覚悟と深い愛情を持っています。心の奥底で強く結びつく安心の絆を築きます。",
+                "堂々とした存在感とドラマチックな愛のエネルギーの持ち主。妥協のない本気の恋を通じて、自分らしく輝き続けます。",
+                "細部まで妥協しない誠実さと、相手を徹底的に支え抜く献身性の持ち主。愛する人との暮らしを完璧に整える力があります。",
+                "パートナーシップを通じて人生が大きく変容するタイプ。対等でありながらも深い宿命的な引力で結ばれる相手と出会います。",
+                "すべてを懸けて愛し抜く圧倒的な一途さとカリスマ性の持ち主。魂レベルで生まれ変わるような運命的な恋愛を経験します。",
+                "真理や信念を共有できる相手と深い絆を結ぶタイプ。お互いの可能性を極限まで広げ合うダイナミックな愛を育みます。",
+                "社会的な責任と深い信頼を重んじる揺るぎない愛の持ち主。困難を乗り越えて本物のパートナーシップを完成させます。",
+                "既存の常識を覆すような革新的なパートナーシップを築く力があります。魂の自由と深い信頼を両立させるタイプです。",
+                "目に見えない深い縁や宿命に導かれる神秘的な愛の持ち主。すべてを受け入れる大きな包容力で運命の相手と結ばれます。"
+            ]
+        };
+
+        // Short catchphrases for each Planet x Sign combination (10 Planets)
+        const SIGN_TRAIT_TAGS = {
+            Venus:   ['情熱ストレート型', '五感ロマンチスト型', '爽やかトーク恋型', '包容力・家庭的愛型', '華やかドラマチック型', '誠実サポート愛型', '洗練スマート恋型', '一途・濃密引力型', '自由奔放オープン型', '堅実・大人の誠実恋型', '個性派フレンド恋型', '癒やし献身ロマン型'],
+            Mars:    ['即断即決アプローチ型', 'じっくり堅実進展型', '言葉と知性の策士型', '守り抜く情熱行動型', '堂々リーダーアプローチ型', '気配り献身アプローチ型', 'スマートエスコート型', '秘めたる激愛ハンター型', 'フットワーク軽快型', '計画的・誠実攻略型', '友人から自然接近型', 'ムードと優しさ魅了型'],
+            Sun:     ['活気ある自立夫婦型', '安定・豊かさ重視型', '親友のような会話夫婦型', '温かい家族愛重視型', '誇り高き華やか家庭型', '堅実・丁寧な暮らし型', '対等パートナーシップ型', '深い絆・運命共同体型', '自由と成長の冒険夫婦型', '信頼と社会的安定型', '枠にとらわれない対等型', '癒やしと共感の家庭型'],
+            Mercury: ['即レス・テンポ重視型', '丁寧マイペース返信型', '話題豊富ユーモア型', '共感・気遣いメッセージ型', 'ポジティブ褒め上手型', '具体的・実用的連絡型', 'スマート配慮トーク型', '本音・深い対話重視型', 'ストレート開放トーク型', '礼儀正しさ・誠実連絡型', 'ユニーク視点シェア型', '温かみ・雰囲気重視型'],
+            Jupiter: ['アクティブ挑戦の場縁型', 'グルメ・趣味の場良縁型', 'SNS・学び・紹介縁型', '身近なコミュニティ縁型', '華やかな場・推し活縁型', '職場・習い事・誠実縁型', '紹介・洗練スポット縁型', '少人数・深い語らい縁型', '旅先・未知の世界縁型', '仕事・目上の紹介縁型', 'ネット・交流会ネットワーク縁型', 'アート・癒やしの場縁型'],
+            Saturn:  ['焦りを手放し絆を深める鍵', '変化を恐れず安定を掴む鍵', '丁寧な対話で信頼を築く鍵', '防衛心を解き甘える鍵', '等身大の自分を見せる鍵', '完璧主義を緩め愛する鍵', '本音を伝え対等になる鍵', '疑いを手放し信じ抜く鍵', '自由への不安を超える鍵', '一人で背負わず頼る鍵', '心の距離を縮め温める鍵', '自己犠牲を手放し愛される鍵'],
+            Moon:    ['素直でワクワク重視タイプ', '穏やかマイペース癒やしタイプ', '気さくで軽やかトークタイプ', '情が深く家族思いタイプ', '明るく褒められ伸びるタイプ', '繊細で気配り上手タイプ', '平和でスマートな調和タイプ', '一途で深い結びつきタイプ', '自由でポジティブ開放タイプ', '真面目で誠実な頑張り屋タイプ', '自立したクールな親友タイプ', '共感力抜群の甘えん坊タイプ'],
+            Uranus:  ['直感・自立の革新スタイル', '安心と自由の両立スタイル', '知的刺激・ネットワーク型', '枠にとらわれない家族観型', '個性輝くドラマチック型', 'スマート・合理的パートナー型', '対等・洗練フレンド型', '本質を目覚めさせる変革型', '常識を超える自由な愛型', '伝統と自由の融合型', '自分らしさ最優先の革新型', '直感・インスピレーション共鳴型'],
+            Neptune: ['ピュアな情熱ロマン型', '五感と安らぎの夢心地型', '感性と物語の共鳴型', '無条件の包容・癒やし型', '映画のような華やかロマン型', '献身と祈りの優しさ型', '美意識と調和のロマン型', '魂が溶け合う神秘の愛型', '夢と理想を共有する冒険型', '誠実な信頼と穏やかロマン型', '枠を超える透明な博愛型', '深い共感と無償の愛型'],
+            Pluto:   ['運命を切り開く情熱再生型', '揺るぎなく守り抜く底力型', '核心に触れる深い対話型', '家族を守り抜く強い覚悟型', '妥協なき本気の輝き型', '徹底サポート・誠実貫徹型', '宿命的パートナー変容型', '魂レベルの一途なカリスマ型', '真理と可能性を広げる愛型', '揺るぎない信頼と責任完遂型', '常識を覆す魂の自由愛型', '深い縁に導かれる神秘愛型']
+        };
+
+        // =========================================================================
+        // 2. INITIALIZATION & UI HELPERS
+        // =========================================================================
+        let currentChart = null;
+        let currentTimelineEvents = [];
+
+        window.onload = function() {
+            // 認証ロック画面表示中はフォーム要素が存在しないため処理をスキップ
+            const targetDateEl = document.getElementById('targetDate');
+            const astroFormEl = document.getElementById('astroForm');
+            if (!targetDateEl || !astroFormEl) return;
+
+            const today = new Date().toISOString().split('T')[0];
+            targetDateEl.value = today;
+
+            astroFormEl.addEventListener('submit', function(e) {
+                e.preventDefault();
+                runAstrologyCalculation();
+            });
+        };
+
+        function toggleTimeInput() {
+            const isUnknown = document.getElementById('timeUnknown').checked;
+            const timeInput = document.getElementById('birthTime');
+            if (isUnknown) {
+                timeInput.disabled = true;
+                timeInput.classList.add('opacity-40', 'bg-gray-100');
+            } else {
+                timeInput.disabled = false;
+                timeInput.classList.remove('opacity-40', 'bg-gray-100');
+            }
+        }
+
+        function fillSampleData() {
+            document.getElementById('clientName').value = '桜井 結衣 様';
+            document.getElementById('birthDate').value = '1996-05-18';
+            document.getElementById('timeUnknown').checked = false;
+            toggleTimeInput();
+            document.getElementById('birthTime').value = '15:20';
+            runAstrologyCalculation();
+        }
+
+        function showMessage(msg) {
+            const box = document.getElementById('messageBox');
+            document.getElementById('messageText').textContent = msg;
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 5000);
+        }
+
+        function switchTab(tabName) {
+            const tabs = ['timing', 'loveStyle', 'marriage'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const panel = document.getElementById(`panel-${t}`);
+                if (t === tabName) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('text-gray-600', 'hover:bg-white/80');
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-gray-600', 'hover:bg-white/80');
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        // =========================================================================
+        // 3. ASTRONOMY ENGINE CALCULATIONS (GEOCENTRIC ECLIPTIC LONGITUDE)
+        // =========================================================================
+        function getEclipticLongitude(bodyName, dateObj) {
+            const time = new Astronomy.AstroTime(dateObj);
+            const geoVec = Astronomy.GeoVector(bodyName, time, true);
+            const ecl = Astronomy.Ecliptic(geoVec);
+            let lon = ecl.elon % 360;
+            if (lon < 0) lon += 360;
+            return lon;
+        }
+
+        function longitudeToSignInfo(lon) {
+            const signIndex = Math.floor(lon / 30);
+            const degreeInSign = lon % 30;
+            const deg = Math.floor(degreeInSign);
+            const min = Math.floor((degreeInSign - deg) * 60);
+            return {
+                signIndex,
+                sign: SIGNS[signIndex],
+                degree: deg,
+                minute: min,
+                formatted: `${SIGNS[signIndex].name} ${deg}°${String(min).padStart(2, '0')}'`
+            };
+        }
+
+        function getAngularDifference(lon1, lon2) {
+            let diff = Math.abs(lon1 - lon2) % 360;
+            if (diff > 180) diff = 360 - diff;
+            return diff;
+        }
+
+        // =========================================================================
+        // 4. MAIN CALCULATION & PREDICTION PIPELINE
+        // =========================================================================
+        function runAstrologyCalculation() {
+            try {
+                const birthDateStr = document.getElementById('birthDate').value;
+                if (!birthDateStr) {
+                    showMessage('生年月日を入力してください。');
+                    return;
+                }
+
+                const isTimeUnknown = document.getElementById('timeUnknown').checked;
+                const birthTimeStr = isTimeUnknown ? '12:00' : (document.getElementById('birthTime').value || '12:00');
+                const clientName = document.getElementById('clientName').value.trim() || 'ゲスト様';
+                const targetDateStr = document.getElementById('targetDate').value || new Date().toISOString().split('T')[0];
+
+                const birthDateTime = new Date(`${birthDateStr}T${birthTimeStr}:00+09:00`);
+                if (isNaN(birthDateTime.getTime())) {
+                    showMessage('日付または時刻の形式が正しくありません。');
+                    return;
+                }
+
+                // Calculate Natal Positions for all 10 major astrological bodies
+                const bodies = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+                const natalChart = {};
+                bodies.forEach(body => {
+                    const lon = getEclipticLongitude(body, birthDateTime);
+                    natalChart[body] = {
+                        lon,
+                        ...longitudeToSignInfo(lon)
+                    };
+                });
+
+                // Update Header Info
+                document.getElementById('displayClientTitle').textContent = `${clientName} の恋愛・結婚ホロスコープ`;
+                document.getElementById('displayBirthSummary').textContent =
+                    `生年月日: ${birthDateStr.replace(/-/g, '/')} ${isTimeUnknown ? '（出生時間不明・正午基準算出）' : birthTimeStr + '生まれ（日本標準時基準）'}`;
+
+                const timeBadge = document.getElementById('timeModeBadge');
+                if (isTimeUnknown) {
+                    timeBadge.textContent = '出生時間：不明モード（月注意）';
+                    timeBadge.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                    document.getElementById('moonUnknownNotice').classList.remove('hidden');
+                } else {
+                    timeBadge.textContent = '出生時間：判明';
+                    timeBadge.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800';
+                    document.getElementById('moonUnknownNotice').classList.add('hidden');
+                }
+
+                // Render Natal Planet Cards (10 Planets)
+                renderPlanetCards(natalChart, isTimeUnknown);
+
+                // Render Love Style & Marriage Readings
+                renderLoveStyleReadings(natalChart, isTimeUnknown);
+                renderMarriageReadings(natalChart, isTimeUnknown);
+
+                // Scan 1-Year Transits & Render Graph + Timeline
+                const startDate = new Date(`${targetDateStr}T12:00:00+09:00`);
+                const scanResults = scanFutureTransits(natalChart, startDate, isTimeUnknown);
+                currentTimelineEvents = scanResults.events;
+
+                renderBiorhythmChart(scanResults.monthlyScores);
+                renderTimeline(currentTimelineEvents, 'all');
+
+                // Show Results
+                const resContainer = document.getElementById('resultsContainer');
+                resContainer.classList.remove('hidden');
+                resContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            } catch (err) {
+                console.error(err);
+                showMessage('計算中にエラーが発生しました。入力内容を確認してください。');
+            }
+        }
+
+        // =========================================================================
+        // 5. RENDER NATAL PLANETS & INTERPRETATIONS
+        // =========================================================================
+        function renderPlanetCards(natal, isTimeUnknown) {
+            const grid = document.getElementById('planetCardsGrid');
+            grid.innerHTML = '';
+
+            // Display order optimized for love reading (7 personal/social + 3 transpersonal planets)
+            const order = ['Venus', 'Mars', 'Sun', 'Mercury', 'Jupiter', 'Saturn', 'Moon', 'Uranus', 'Neptune', 'Pluto'];
+
+            order.forEach(body => {
+                const info = natal[body];
+                const meta = PLANET_META[body];
+                const isMoonMuted = (body === 'Moon' && isTimeUnknown);
+                const isOuterPlanet = ['Uranus', 'Neptune', 'Pluto'].includes(body);
+                const traitTag = SIGN_TRAIT_TAGS[body][info.signIndex];
+                const fullDesc = SIGN_INTERPRETATIONS[body][info.signIndex];
+
+                const card = document.createElement('div');
+                card.className = `rounded-xl p-3.5 border transition flex flex-col justify-between ${
+                    isMoonMuted
+                        ? 'opacity-50 bg-gray-50/70 border-dashed border-gray-300'
+                        : isOuterPlanet
+                            ? 'bg-gradient-to-b from-white to-purple-50/40 border-purple-100/90 shadow-sm hover:shadow-md'
+                            : 'bg-white border-purple-100 shadow-sm hover:shadow-md'
+                }`;
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-bold ${meta.accent} flex items-center gap-1">
+                                <span>${meta.symbol}</span> ${meta.jp}
+                                ${isOuterPlanet ? '<span class="text-[9px] bg-purple-100/80 text-purple-700 px-1.5 py-0.2 rounded ml-1">世代・深層</span>' : ''}
+                            </span>
+                            ${isMoonMuted
+                                ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">時間不明・参考</span>'
+                                : `<span class="text-[11px] text-gray-400 font-mono">${info.degree}°${String(info.minute).padStart(2, '0')}'</span>`
+                            }
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                            <span class="text-base font-bold px-2 py-0.5 rounded-lg border ${info.sign.color}">${info.sign.symbol} ${info.sign.name}</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-900 border border-purple-100">${traitTag}</span>
+                        </div>
+                        <p class="text-xs text-gray-700 leading-relaxed mb-2">${fullDesc}</p>
+                    </div>
+                    <div class="text-[10px] text-gray-500 pt-1.5 border-t border-gray-100 flex items-center justify-between">
+                        <span>役割：${meta.role}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderLoveStyleReadings(natal, isTimeUnknown) {
+            const container = document.getElementById('loveStyleCards');
+            const targets = [
+                { key: 'Venus', title: '愛し方・魅力・恋愛スタイル', badge: '金星サイン' },
+                { key: 'Mars', title: 'アプローチ法・惹かれる異性', badge: '火星サイン' },
+                { key: 'Mercury', title: 'LINE・会話の距離の縮め方', badge: '水星サイン' }
+            ];
+
+            container.innerHTML = targets.map(item => {
+                const p = natal[item.key];
+                const meta = PLANET_META[item.key];
+                const text = SIGN_INTERPRETATIONS[item.key][p.signIndex];
+                return `
+                    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">${item.badge}</span>
+                                <span class="text-sm font-bold ${meta.accent}">${meta.symbol} ${p.sign.name}</span>
+                            </div>
+                            <h4 class="font-mincho text-base font-bold text-gray-900 mb-2">${item.title}</h4>
+                            <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${text}</p>
+                        </div>
+                        <div class="mt-4 pt-2 border-t border-purple-100 text-[11px] text-purple-700 font-medium">
+                            エレメント：${p.sign.element}のサイン（${p.sign.quality}宮）
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const vSign = natal.Venus.sign.name;
+            const mSign = natal.Mars.sign.name;
+            const mercSign = natal.Mercury.sign.name;
+            document.getElementById('loveScriptSummary').innerHTML = `
+                「お客様のホロスコープを見ると、恋愛の楽しみ方や魅力を表す金星が<strong>【${vSign}】</strong>にあるため、本来はとても${SIGN_INTERPRETATIONS.Venus[natal.Venus.signIndex].split('。')[0]}という素敵な魅力をお持ちです。<br>
+                いざ好きになった時の行動パターンを表す火星は<strong>【${mSign}】</strong>ですので、${SIGN_INTERPRETATIONS.Mars[natal.Mars.signIndex].split('。')[0]}という一面があります。<br>
+                気になるお相手と距離を縮める時は、水星<strong>【${mercSign}】</strong>の特性を活かして、${SIGN_INTERPRETATIONS.Mercury[natal.Mercury.signIndex].split('。')[1] || SIGN_INTERPRETATIONS.Mercury[natal.Mercury.signIndex].split('。')[0]}と意識すると、驚くほどスムーズに仲が深まりますよ。」
+            `;
+        }
+
+        function renderMarriageReadings(natal, isTimeUnknown) {
+            const container = document.getElementById('marriageCards');
+            const targets = [
+                { key: 'Sun', title: '結婚後の姿・理想のパートナー像', badge: '太陽サイン' },
+                { key: 'Saturn', title: '恋愛の課題と結婚の決め手', badge: '土星サイン' },
+                { key: 'Jupiter', title: '良縁を引き寄せるラッキースポット', badge: '木星サイン' }
+            ];
+
+            container.className = 'grid grid-cols-1 md:grid-cols-3 gap-5';
+            container.innerHTML = targets.map(item => {
+                const p = natal[item.key];
+                const meta = PLANET_META[item.key];
+                const text = SIGN_INTERPRETATIONS[item.key][p.signIndex];
+                return `
+                    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">${item.badge}</span>
+                                <span class="text-sm font-bold ${meta.accent}">${meta.symbol} ${p.sign.name}</span>
+                            </div>
+                            <h4 class="font-mincho text-base font-bold text-gray-900 mb-2">${item.title}</h4>
+                            <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${text}</p>
+                        </div>
+                        <div class="mt-4 pt-2 border-t border-amber-100 text-[11px] text-amber-800 font-medium">
+                            ${item.key === 'Sun' ? '※結婚生活の方向性を示す重要天体' : item.key === 'Saturn' ? '※長期的な安定・現実化の鍵' : '※出会いの拡大・チャンスの在り処'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const sunSign = natal.Sun.sign.name;
+            const saturnSign = natal.Saturn.sign.name;
+            const jupSign = natal.Jupiter.sign.name;
+            const houseNote = isTimeUnknown
+                ? '※出生時間が不明なため、7ハウス（結婚の部屋）の代わりに「太陽のサイン」と「土星・木星の配置」を軸に結婚運を読み解いています。'
+                : '※出生時間をもとに天体の位置を精密に算出しています。';
+
+            document.getElementById('marriageScriptSummary').innerHTML = `
+                「結婚後のライフスタイルや理想のパートナー像を表す太陽が<strong>【${sunSign}】</strong>にあるため、${SIGN_INTERPRETATIONS.Sun[natal.Sun.signIndex]}<br>
+                また、結婚を現実化させる土星が<strong>【${saturnSign}】</strong>にありますので、${SIGN_INTERPRETATIONS.Saturn[natal.Saturn.signIndex]}<br>
+                出会いのチャンスを広げるなら、木星<strong>【${jupSign}】</strong>が示す通り、${SIGN_INTERPRETATIONS.Jupiter[natal.Jupiter.signIndex].split('。')[0]}に積極的に足を運んでみてください。」
+                <span class="block text-xs text-gray-500 mt-2">${houseNote}</span>
+            `;
+        }
+
+        // =========================================================================
+        // 6. 1-YEAR TRANSIT SCANNER (JUPITER, SATURN, URANUS, NEPTUNE, PLUTO)
+        // =========================================================================
+        function getAspectLabel(tBody, nBody, aspectDeg) {
+            const isHarmonious = (aspectDeg === 0 || aspectDeg === 60 || aspectDeg === 120);
+            const isConjunction = (aspectDeg === 0);
+
+            // Level 1: Venus & Sun (Core Love & Marriage)
+            if (nBody === 'Venus') {
+                if (tBody === 'Jupiter') {
+                    return isHarmonious
+                        ? { label: '✨ 恋のビッグチャンス期（愛されモテ期）', desc: '魅力が最大限に輝き、新しい出会いやアプローチが急増する最高の恋愛運気です。', tag: '出会い・モテ期', tone: 'pink' }
+                        : { label: '💫 恋の選択肢が広がる華やぎ期', desc: '楽しいお誘いが増え気持ちが盛り上がる時期。勢いだけでなく相手の本質を見極めると大吉。', tag: '盛り上がり期', tone: 'pink' };
+                }
+                if (tBody === 'Saturn') {
+                    return isHarmonious
+                        ? { label: '💍 真剣交際・将来を見据える安定期', desc: '遊びの恋ではなく、誠実な相手とじっくり信頼を育み、結婚を意識し始める堅実な時期です。', tag: '真剣交際・安定', tone: 'amber' }
+                        : { label: '🌿 愛の本気度が試される見極め期', desc: '関係性の課題が浮き彫りになりやすい時。ここを乗り越えた相手とは揺るぎない絆で結ばれます。', tag: '関係の見極め', tone: 'slate' };
+                }
+                if (tBody === 'Uranus') {
+                    return {
+                        label: isConjunction ? '⚡ 電撃的な出会い・一目惚れ期' : '⚡ 予想外の恋の急展開・価値観シフト期',
+                        desc: '今までとは違うタイプに惹かれたり、突然の出会いから一気に距離が縮まるドラマチックな時期です。',
+                        tag: '電撃的出会い',
+                        tone: 'purple'
+                    };
+                }
+                if (tBody === 'Neptune') {
+                    return isHarmonious
+                        ? { label: '🌊 夢見るようなロマンチック恋期', desc: '優しさと魅力が溢れ、映画のようにロマンチックなご縁を引き寄せやすい時期。直感を信じて吉。', tag: 'ロマンチック期', tone: 'pink' }
+                        : { label: '🫧 恋の幻想と本音を見極める時期', desc: '相手に理想を投影しやすいタイミング。冷静な視点を持つことで、本当に優しい相手を選べます。', tag: '直感と冷静さ', tone: 'slate' };
+                }
+                if (tBody === 'Pluto') {
+                    return {
+                        label: '💎 魂が震える運命の恋・深い愛の変容期',
+                        desc: '人生観が変わるほどの深い愛情や、宿命的な引力を感じる相手との出会いが訪れやすい特別な時期です。',
+                        tag: '運命・深い愛',
+                        tone: 'purple'
+                    };
+                }
+            }
+
+            if (nBody === 'Sun') {
+                if (tBody === 'Jupiter') {
+                    return isHarmonious
+                        ? { label: '🌟 人生が輝く良縁・結婚チャンス拡大期', desc: '人生のステージが上がり、理想のパートナー像にぴったりの人物と引き合いやすい幸運期です。', tag: '良縁・発展期', tone: 'amber' }
+                        : { label: '☀️ 理想が高まり行動範囲が広がる時期', desc: '新しい世界へ飛び出すことで素敵なご縁につながる時。忙しさの中にも恋の種があります。', tag: '転機・拡大', tone: 'amber' };
+                }
+                if (tBody === 'Saturn') {
+                    return isHarmonious
+                        ? { label: '💒 結婚が現実化する・人生の決断期', desc: '責任あるパートナーシップを築くのに最適。入籍や同棲など、形にする決断がスムーズに進みます。', tag: '結婚現実化期', tone: 'amber' }
+                        : { label: '🧭 将来のパートナー像が明確になる転機', desc: '「本当に大切にしたい人生の軸」が定まる時期。妥協のないパートナー選びができるようになります。', tag: '人生の節目', tone: 'slate' };
+                }
+                if (tBody === 'Uranus') {
+                    return {
+                        label: '🚀 運命がガラリと変わる恋のブレイクスルー期',
+                        desc: 'これまでの恋愛パターンを打ち破り、新しいライフスタイルや運命の相手へと導かれる変革期です。',
+                        tag: '運命の転機',
+                        tone: 'purple'
+                    };
+                }
+                if (tBody === 'Neptune') {
+                    return isHarmonious
+                        ? { label: '🌈 理想の結婚像がふくらむ直感期', desc: 'インスピレーションが高まり、心の奥で描いていた理想のパートナー像に近づく優しい運気です。', tag: '理想の引き寄せ', tone: 'purple' }
+                        : { label: '🌫️ 将来の方向性をゆっくり整える時期', desc: '焦って結論を出すよりも、自分の心の声に耳を傾けて本当に望む結婚像を見つめ直す好機です。', tag: '内面調整期', tone: 'slate' };
+                }
+                if (tBody === 'Pluto') {
+                    return {
+                        label: '👑 人生のステージが劇的に変わる転機',
+                        desc: 'これまでの自分から脱皮し、より力強く本質的なパートナーシップへと生まれ変わる大きな節目です。',
+                        tag: '人生の大変容',
+                        tone: 'amber'
+                    };
+                }
+            }
+
+            // Level 2: Mars, Mercury, Moon (Triggers & Emotional Shifts)
+            if (nBody === 'Mars') {
+                if (tBody === 'Jupiter') return { label: '🔥 恋の行動力アップ・積極アプローチ期', desc: '情熱が高まり自分から動ける時。片思いの進展や、エネルギッシュな相手との出会いに期待。', tag: '行動・進展', tone: 'indigo' };
+                if (tBody === 'Saturn') return { label: '🛡️ 関係を形にする粘り強さが出る時期', desc: '一時の感情に流されず、着実に二人の関係を進展させるための現実的な行動がとれる時です。', tag: '着実な進展', tone: 'indigo' };
+                if (tBody === 'Uranus') return { label: '💥 急接近・衝動的な恋のスイッチが入る時', desc: '予定外の誘いや突発的なイベントから、一気に恋のスイッチが入る刺激的なタイミングです。', tag: '急接近トリガー', tone: 'indigo' };
+                if (tBody === 'Neptune') return { label: '✨ 憧れの人へのアプローチ・直感行動期', desc: 'インスピレーションに従って動くことで、不思議なご縁やロマンチックな展開を引き寄せる時です。', tag: '直感アプローチ', tone: 'indigo' };
+                if (tBody === 'Pluto') return { label: '⚡ 圧倒的な情熱と決断力が湧き上がる時', desc: '「この人だ」と決めた相手に対して驚くほどの集中力と行動力を発揮し、状況を動かせる時期です。', tag: '情熱の突破力', tone: 'indigo' };
+            }
+
+            if (nBody === 'Mercury') {
+                return { label: '💌 連絡が急増・会話から恋が芽生える時期', desc: 'LINEやSNSでのやり取りが活発になり、共通の話題や知的な会話から急接近しやすいタイミングです。', tag: '連絡・会話増', tone: 'sky' };
+            }
+
+            if (nBody === 'Moon') {
+                return { label: '🌙 心が揺れ動く・安心感を求める時期', desc: '感受性が高まり「誰かと寄り添いたい」という気持ちが強まる時。心のつながりを大切にすると吉。', tag: '感情の動き', tone: 'sky' };
+            }
+
+            return { label: '✨ 星の転機', desc: '恋愛面で新しい動きが起きやすいタイミングです。', tag: '転機', tone: 'purple' };
+        }
+
+        function scanFutureTransits(natal, startDate, isTimeUnknown) {
+            // Include Jupiter, Saturn, Uranus, Neptune, Pluto in transit scan
+            const transitPlanets = ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+            const level1Natals = ['Venus', 'Sun'];
+            const level2Natals = isTimeUnknown ? ['Mars', 'Mercury'] : ['Mars', 'Mercury', 'Moon'];
+            const allTargets = [...level1Natals, ...level2Natals];
+
+            const aspects = [
+                { deg: 0,   name: 'コンジャンクション(0°)', weight: 10 },
+                { deg: 120, name: 'トライン(120°)',        weight: 8 },
+                { deg: 60,  name: 'セクスタイル(60°)',     weight: 6 },
+                { deg: 180, name: 'オポジション(180°)',    weight: 7 },
+                { deg: 90,  name: 'スクエア(90°)',         weight: 6 }
+            ];
+
+            const totalDays = 365;
+            const stepDays = 3;
+            const activeHits = [];
+
+            const monthlyMap = {};
+            for (let m = 0; m < 12; m++) {
+                const d = new Date(startDate.getFullYear(), startDate.getMonth() + m, 1);
+                const key = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+                monthlyMap[key] = { label: key, lv1: 0, lv2: 0 };
+            }
+
+            const openWindows = {};
+
+            for (let dayOffset = 0; dayOffset <= totalDays; dayOffset += stepDays) {
+                const currentDate = new Date(startDate.getTime() + dayOffset * 86400000);
+                const monthKey = `${currentDate.getFullYear()}/${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+
+                const tPos = {};
+                transitPlanets.forEach(tb => {
+                    tPos[tb] = getEclipticLongitude(tb, currentDate);
+                });
+
+                transitPlanets.forEach(tb => {
+                    // Outer slow planets (Uranus/Neptune/Pluto) use slightly tighter orb so timing remains sharp
+                    const isSlowOuter = ['Uranus', 'Neptune', 'Pluto'].includes(tb);
+
+                    allTargets.forEach(nb => {
+                        const isLv1 = level1Natals.includes(nb);
+                        const maxOrb = isLv1 ? (isSlowOuter ? 1.6 : 2.2) : (isSlowOuter ? 1.2 : 1.5);
+                        const diff = getAngularDifference(tPos[tb], natal[nb].lon);
+
+                        let matchedAspect = null;
+                        let minOrb = 999;
+
+                        for (const asp of aspects) {
+                            const orb = Math.abs(diff - asp.deg);
+                            if (orb <= maxOrb && orb < minOrb) {
+                                minOrb = orb;
+                                matchedAspect = asp;
+                            }
+                        }
+
+                        aspects.forEach(asp => {
+                            const winKey = `${tb}_${nb}_${asp.deg}`;
+                            if (matchedAspect && matchedAspect.deg === asp.deg) {
+                                if (monthlyMap[monthKey]) {
+                                    const scoreAdd = Math.max(1, Math.round((maxOrb - minOrb + 0.5) * (asp.weight / 4)));
+                                    if (isLv1) monthlyMap[monthKey].lv1 += scoreAdd;
+                                    else monthlyMap[monthKey].lv2 += scoreAdd;
+                                }
+
+                                if (!openWindows[winKey]) {
+                                    openWindows[winKey] = {
+                                        tBody: tb,
+                                        nBody: nb,
+                                        isLv1,
+                                        aspect: asp,
+                                        start: currentDate,
+                                        end: currentDate,
+                                        peakDate: currentDate,
+                                        minOrb: minOrb
+                                    };
+                                } else {
+                                    openWindows[winKey].end = currentDate;
+                                    if (minOrb < openWindows[winKey].minOrb) {
+                                        openWindows[winKey].minOrb = minOrb;
+                                        openWindows[winKey].peakDate = currentDate;
+                                    }
+                                }
+                            } else if (openWindows[winKey]) {
+                                activeHits.push(openWindows[winKey]);
+                                delete openWindows[winKey];
+                            }
+                        });
+                    });
+                });
+            }
+
+            Object.values(openWindows).forEach(w => activeHits.push(w));
+            activeHits.sort((a, b) => a.start - b.start);
+
+            const formattedEvents = activeHits.map(hit => {
+                const info = getAspectLabel(hit.tBody, hit.nBody, hit.aspect.deg);
+                return {
+                    ...hit,
+                    ...info,
+                    startStr: formatDateJP(hit.start),
+                    endStr: formatDateJP(hit.end),
+                    peakStr: formatDateJP(hit.peakDate)
+                };
+            });
+
+            return {
+                events: formattedEvents,
+                monthlyScores: Object.values(monthlyMap)
+            };
+        }
+
+        function formatDateJP(d) {
+            return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+        }
+
+        // =========================================================================
+        // 7. RENDER CHART & TIMELINE
+        // =========================================================================
+        function renderBiorhythmChart(monthlyData) {
+            const ctx = document.getElementById('biorhythmChart').getContext('2d');
+            if (currentChart) {
+                currentChart.destroy();
+            }
+
+            const labels = monthlyData.map(m => m.label);
+            const lv1Data = monthlyData.map(m => Math.min(100, m.lv1 * 2.5));
+            const lv2Data = monthlyData.map(m => Math.min(100, m.lv2 * 2.5));
+
+            currentChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: '出会い・結婚の大チャンス（核）',
+                            data: lv1Data,
+                            borderColor: '#db2777',
+                            backgroundColor: 'rgba(219, 39, 119, 0.14)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 3,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: '恋のきっかけ・急接近サイン',
+                            data: lv2Data,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.08)',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 2,
+                            pointHoverRadius: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(45, 38, 56, 0.92)',
+                            padding: 10,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.parsed.y;
+                                    let levelText = val >= 60 ? '【大チャンス期】' : val >= 25 ? '【動きあり】' : '【穏やか】';
+                                    return `${context.dataset.label}: ${levelText}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 105,
+                            ticks: {
+                                callback: function(value) {
+                                    if (value === 0) return '穏やか';
+                                    if (value === 50) return '注目期';
+                                    if (value === 100) return '最高潮';
+                                    return '';
+                                },
+                                font: { size: 11 }
+                            },
+                            grid: { color: 'rgba(168, 85, 247, 0.08)' }
+                        },
+                        x: {
+                            ticks: { font: { size: 10 }, maxRotation: 45, minRotation: 0 },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function filterTimeline(mode) {
+            const btnAll = document.getElementById('filter-all');
+            const btnLv1 = document.getElementById('filter-level1');
+
+            if (mode === 'all') {
+                btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-800 text-white transition';
+                btnLv1.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-100 text-purple-800 hover:bg-purple-200 transition';
+            } else {
+                btnLv1.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-800 text-white transition';
+                btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-100 text-purple-800 hover:bg-purple-200 transition';
+            }
+            renderTimeline(currentTimelineEvents, mode);
+        }
+
+        function renderTimeline(events, filterMode) {
+            const container = document.getElementById('timelineContainer');
+            const filtered = filterMode === 'level1' ? events.filter(e => e.isLv1) : events;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500 text-sm bg-white/60 rounded-xl border border-dashed border-purple-200">
+                        指定された期間・条件での大きなアスペクトは見つかりませんでした。「すべて表示」に切り替えてサブ情報もご確認ください。
+                    </div>
+                `;
+                return;
+            }
+
+            const toneStyles = {
+                pink:   'border-l-pink-500 bg-pink-50/40',
+                amber:  'border-l-amber-500 bg-amber-50/40',
+                purple: 'border-l-purple-600 bg-purple-50/40',
+                indigo: 'border-l-indigo-500 bg-indigo-50/30',
+                sky:    'border-l-sky-500 bg-sky-50/30',
+                slate:  'border-l-slate-500 bg-slate-50/50'
+            };
+
+            const badgeStyles = {
+                pink:   'bg-pink-100 text-pink-800',
+                amber:  'bg-amber-100 text-amber-900',
+                purple: 'bg-purple-100 text-purple-900',
+                indigo: 'bg-indigo-100 text-indigo-800',
+                sky:    'bg-sky-100 text-sky-800',
+                slate:  'bg-slate-200 text-slate-800'
+            };
+
+            container.innerHTML = filtered.map(ev => {
+                const tJp = PLANET_META[ev.tBody]?.jp || ev.tBody;
+                const nJp = PLANET_META[ev.nBody]?.jp || ev.nBody;
+                const cardStyle = toneStyles[ev.tone] || toneStyles.purple;
+                const bStyle = badgeStyles[ev.tone] || badgeStyles.purple;
+
+                return `
+                    <div class="rounded-xl p-4 border border-purple-100 border-l-4 ${cardStyle} shadow-sm transition hover:shadow-md">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${ev.isLv1 ? 'bg-rose-600 text-white' : 'bg-gray-200 text-gray-700'}">
+                                    ${ev.isLv1 ? '★ 最優先（核）' : 'サブ（きっかけ）'}
+                                </span>
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${bStyle}">${ev.tag}</span>
+                            </div>
+                            <span class="text-xs font-bold text-gray-700 bg-white px-2.5 py-1 rounded-lg border border-gray-200">
+                                <i class="fa-regular fa-calendar mr-1 text-purple-600"></i>${ev.startStr} 〜 ${ev.endStr}
+                            </span>
+                        </div>
+                        <h4 class="font-mincho text-base sm:text-lg font-bold text-gray-900 mt-1">${ev.label}</h4>
+                        <p class="text-xs sm:text-sm text-gray-700 mt-1 leading-relaxed">${ev.desc}</p>
+                        <div class="mt-2.5 pt-2 border-t border-gray-200/60 flex flex-wrap items-center justify-between text-[11px] text-gray-500">
+                            <span>ピーク（最も影響が強い日）：<strong class="text-gray-700">${ev.peakStr}頃</strong></span>
+                            <span>占星術根拠：トランジット${tJp} × ネイタル${nJp}（${ev.aspect.name}）</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 8. COPY SUMMARY FOR CLIENT / LINE REPORT
+        // =========================================================================
+        function copyReportSummary() {
+            const title = document.getElementById('displayClientTitle').textContent;
+            const birth = document.getElementById('displayBirthSummary').textContent;
+            const loveText = document.getElementById('loveScriptSummary').innerText;
+            const marriageText = document.getElementById('marriageScriptSummary').innerText;
+
+            const lv1Events = currentTimelineEvents.filter(e => e.isLv1).slice(0, 5);
+            const eventsText = lv1Events.length > 0
+                ? lv1Events.map(e => `・${e.startStr}〜${e.endStr}：${e.label}`).join('\n')
+                : '・直近の大きな転機は穏やかです（日々のコミュニケーションから育む時期）';
+
+            const report = `【${title}】\n${birth}\n\n■ 恋愛傾向・魅力\n${loveText}\n\n■ 結婚運・パートナー像\n${marriageText}\n\n■ 今後の主な恋愛・出会いのチャンス期\n${eventsText}`;
+
+            const buffer = document.getElementById('clipboardBuffer');
+            buffer.value = report;
+            buffer.select();
+            document.execCommand('copy');
+
+            showMessage('鑑定サマリーをクリップボードにコピーしました！LINEやメモ帳にそのまま貼り付けられます。');
+        }
+
+        if (localStorage.getItem("app_unlocked_status") === "aiharuka") {
+            const s = document.createElement("script");
+            s.src = "script.js";
+            document.body.appendChild(s);
+        }
+
+
+
+
+    </script>
+
+<!-- ▼ クレジット＆ライセンス表記（画面最下部に固定） ▼ -->
+<div style="
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #ffeb3b;
+  background: rgba(15, 23, 42, 0.92);
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+  z-index: 99999;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  box-sizing: border-box;
+  pointer-events: none;
+">
+  <span>© 2026 Project: STELLA. All Rights Reserved. </span>
+  <span style="opacity: 0.5; margin: 0 6px;">|</span>
+  <button type="button" onclick="document.getElementById('ae-license-dialog').showModal()" style="
+    pointer-events: auto;
+    background: none;
+    border: none;
+    padding: 0;
+    color: #fde047;
+    text-decoration: underline;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
+  ">ライセンス表記</button>
+</div>
+
+<!-- ▼ Astronomy Engine ライセンス表示モーダル ▼ -->
+<dialog id="ae-license-dialog" style="
+  max-width: 520px;
+  width: 90%;
+  border: 1px solid #d1d5db;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25);
+  font-family: sans-serif;
+  color: #1f2937;
+  z-index: 100000;
+">
+  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f3f4f6; padding-bottom: 12px; margin-bottom: 14px;">
+    <strong style="font-size: 15px;">オープンソースライセンス表記</strong>
+    <button type="button" onclick="document.getElementById('ae-license-dialog').close()" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #6b7280;">✕</button>
+  </div>
+  <p style="font-size: 12px; line-height: 1.6; color: #4b5563; margin-bottom: 12px; text-align: left;">
+    本アプリの天体計算には <strong>Astronomy Engine</strong> (MIT License) を使用しています。
+  </p>
+  <pre style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; font-size: 11px; line-height: 1.45; white-space: pre-wrap; max-height: 260px; overflow-y: auto; color: #374151; text-align: left;">MIT License
+
+Copyright (c) 2019-2025 Don Cross &lt;cosinekitty@gmail.com&gt;
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+  <div style="text-align: right; margin-top: 16px;">
+    <button type="button" onclick="document.getElementById('ae-license-dialog').close()" style="background: #1f2937; color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer;">
+      閉じる
+    </button>
+  </div>
+</dialog>
+
+
+</body>
+</html>
